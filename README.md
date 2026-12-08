@@ -45,3 +45,4 @@ Since wins are reported by the browser without login, game proof, or idempotency
 python -m pip install -r server/requirements.txt pytest
 python -m pytest -q
 ```
+Woodpecker CI test
