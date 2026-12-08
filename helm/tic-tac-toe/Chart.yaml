@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tic-tac-toe
+description: A tic-tac-toe game with a Flask backend and a React frontend
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

@@ -1,0 +1,14 @@
+route:
+  enabled: false
+
+client:
+  image:
+    repository: tic-tac-toe-client
+    tag: "latest"
+    pullPolicy: IfNotPresent
+
+server:
+  image:
+    repository: tic-tac-toe-server
+    tag: "latest"
+    pullPolicy: IfNotPresent

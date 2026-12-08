@@ -1,0 +1,5 @@
+services:
+  server:
+    restart: "no"
+  client:
+    restart: "no"

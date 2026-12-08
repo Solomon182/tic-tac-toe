@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# SQLite databases
+*.sqlite
+*.sqlite3
+*.db
+
+# macOS
+.DS_Store
+
+# Helm packaging
+*.tgz
+
+# IDE
+.idea/
+.vscode/
+.pytest_cache/
+*.pyc
+*.sqlite3

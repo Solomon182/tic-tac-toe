@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-client-env
+data:
+  banner-config.js: |
+    window.APP_ENV = {{ .Values.client.environment | quote }};

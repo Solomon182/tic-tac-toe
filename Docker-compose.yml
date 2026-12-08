@@ -1,0 +1,32 @@
+services:
+  client:
+     image: tic-tac-toe-client:latest
+     
+     ports:
+       - "${CLIENT_PORT:-8080}:8080"
+     volumes:
+      - ./env/banner.${APP_ENV}.js:/usr/share/nginx/html/banner-config.js:ro  
+     depends_on:
+        - server
+
+     networks:
+        - tic-tac-toe-network
+
+  server:
+    image: tic-tac-toe-server:latest
+    environment:
+      SCORE_DB: /data/wins.sqlite3
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    
+    
+    volumes:
+      - server-data:/data  
+    networks:
+      - tic-tac-toe-network
+
+volumes:
+  server-data:      
+
+networks:
+  tic-tac-toe-network:
+    driver: bridge  

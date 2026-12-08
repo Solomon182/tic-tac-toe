@@ -1,0 +1,5 @@
+services:
+  server:
+    restart: unless-stopped
+  client:
+    restart: unless-stopped

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tic-Tac-Toe · Flask</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/banner-config.js"></script>
+  <script src="/static/environment-banner.js"></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div id="environment-banner"></div>
+  <main class="shell">
+    <header>
+      
+      <h1>Tic-Tac-Toe</h1>
+      
+    </header>
+    <section class="panel" id="game">
+      <div class="game-header">
+        <div><span class="label">Current turn</span><strong id="turn">X</strong></div>
+        <div><span class="label">Game mode</span><strong>Local 2-player</strong></div>
+      </div>
+      <h2 class="panel-title">Current session score</h2>
+      <div class="score-panel" aria-label="Current session scoreboard">
+        <div class="score"><span>Player X</span><strong id="score-x">0</strong></div>
+        <div class="score"><span>Draws</span><strong id="score-draws">0</strong></div>
+        <div class="score"><span>Player O</span><strong id="score-o">0</strong></div>
+      </div>
+      <p class="round-label" id="round">Round 1</p>
+      <p id="status" role="status" aria-live="polite">Player X's turn</p>
+      <div class="board" id="board" role="group" aria-label="Tic-Tac-Toe board"></div>
+      <div class="actions">
+        <button id="next-round" class="hidden">Next round</button>
+        <button id="new-match" class="secondary">Reset session scores</button>
+      </div>
+      <section class="totals" aria-label="All-time wins">
+        <h2 class="panel-title">All-time wins <span class="poll-indicator">↻ every 3 seconds</span></h2>
+        <div class="score-panel">
+          <div class="score"><span>All-time X</span><strong id="total-x">—</strong></div>
+          <div class="score"><span>All-time O</span><strong id="total-o">—</strong></div>
+        </div>
+        <p id="sync-status" class="sync-status" role="status">Connecting to server…</p>
+      </section>
+    </section>
+    <p class="error" id="error" role="alert" aria-live="assertive"></p>
+    
+  </main>
+</body>
+</html>
