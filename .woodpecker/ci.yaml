@@ -1,0 +1,26 @@
+
+steps:
+  - name: backend-check
+    image: python:3.12-slim
+    commands:
+      - python -m compileall -q server
+      - echo "Backend syntax check passed"
+
+  - name: frontend-check
+    image: alpine:3.20
+    commands:
+      - test -f client/Dockerfile
+      - echo "Frontend Dockerfile found"
+
+  - name: helm-check
+    image: alpine/helm:3.17.3
+    commands:
+      - helm lint ./helm/tic-tac-toe
+      - helm template tic-tac-toe ./helm/tic-tac-toe --set route.enabled=false > /tmp/rendered.yaml
+      - echo "Helm validation passed"
+
+when:
+  - event: push
+  - event: pull_request
+  - event: manual
+
