@@ -1,0 +1,31 @@
+
+when:
+  - event: tag
+    ref: refs/tags/v*
+
+steps:
+  - name: publish-client
+    image: woodpeckerci/plugin-docker-buildx:6.1.2
+    settings:
+      registry: ghcr.io
+      repo: ghcr.io/solomon182/tic-tac-toe-client
+      context: ./client
+      dockerfile: ./client/Dockerfile
+      tags: "${CI_COMMIT_TAG}"
+      username: Solomon182
+      password:
+        from_secret: ghcr_token
+      dry_run: false
+
+  - name: publish-server
+    image: woodpeckerci/plugin-docker-buildx:6.1.2
+    settings:
+      registry: ghcr.io
+      repo: ghcr.io/solomon182/tic-tac-toe-server
+      context: ./server
+      dockerfile: ./server/Dockerfile
+      tags: "${CI_COMMIT_TAG}"
+      username: Solomon182
+      password:
+        from_secret: ghcr_token
+      dry_run: false

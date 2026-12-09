@@ -1,0 +1,15 @@
+
+[semantic_release]
+commit_parser = "conventional"
+tag_format = "v{version}"
+allow_zero_version = false
+version_variables = ["VERSION:*"]
+commit_message = "chore(release): {version} [skip ci]"
+
+[semantic_release.branches.main]
+match = "^main$"
+prerelease = false
+
+[semantic_release.commit_parser_options]
+minor_tags = ["feat"]
+patch_tags = ["fix", "perf"]

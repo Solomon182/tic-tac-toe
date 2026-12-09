@@ -3,46 +3,53 @@ when:
   - event: push
     branch: main
 
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      partial: false
+      depth: 0
+      tags: true
+
 steps:
-  # 1. Validate Python backend
+  # Step 1: Validate the Python backend
   - name: backend-check
     image: python:3.12-slim
     commands:
       - python -m compileall -q server
-      - echo "Backend syntax OK"
+      - echo "Backend syntax check passed"
 
-  # 2. Build and publish frontend
-  - name: publish-client
-    image: woodpeckerci/plugin-docker-buildx:6.1.2
-    settings:
-      registry: ghcr.io
-      repo: ghcr.io/solomon182/tic-tac-toe-client
+  # Step 2: Validate the frontend files
+  - name: frontend-check
+    image: alpine:3.20
+    commands:
+      - test -f client/Dockerfile
+      - test -f server/Dockerfile
+      - echo "Application Dockerfiles found"
 
-      context: ./client
-      dockerfile: ./client/Dockerfile
+  # Step 3: Calculate and create the release
+  - name: semantic-release
+    image: python:3.12-slim
 
-      tags: "latest,sha-${CI_COMMIT_SHA:0:8}"
+    environment:
+      GH_TOKEN:
+        from_secret: github_release_token
 
-      username: Solomon182
-      password:
-        from_secret: ghcr_token
+    commands:
+      # Install required tools
+      - apt-get update -qq
+      - apt-get install -y -qq git
+      - pip install --no-cache-dir python-semantic-release==10.7.0
 
-      dry_run: false
+      # Configure the release commit author
+      - git config user.name "woodpecker-ci"
+      - git config user.email "woodpecker-ci@users.noreply.github.com"
 
-  # 3. Build and publish backend
-  - name: publish-server
-    image: woodpeckerci/plugin-docker-buildx:6.1.2
-    settings:
-      registry: ghcr.io
-      repo: ghcr.io/solomon182/tic-tac-toe-server
+      # Restore the main branch in the CI checkout
+      - git checkout -B main
 
-      context: ./server
-      dockerfile: ./server/Dockerfile
+      # Preview the next version
+      - semantic-release -c releaserc.toml version --print
 
-      tags: "latest,sha-${CI_COMMIT_SHA:0:8}"
-
-      username: Solomon182
-      password:
-        from_secret: ghcr_token
-
-      dry_run: false
+      # Create and publish the release
+      - semantic-release -c releaserc.toml version
