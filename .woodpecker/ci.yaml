@@ -46,7 +46,9 @@ steps:
       - git config user.email "woodpecker-ci@users.noreply.github.com"
 
       # Restore the main branch in the CI checkout
-      - git checkout -B main
+      - git fetch origin main --tags
+      - git checkout -B main origin/main
+      - git branch --set-upstream-to=origin/main main
 
       # Preview the next version
       - semantic-release -c ./wheels/releaserc.toml version --print
