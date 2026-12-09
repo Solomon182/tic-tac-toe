@@ -49,7 +49,7 @@ steps:
       - git checkout -B main
 
       # Preview the next version
-      - semantic-release -c releaserc.toml version --print
+      - semantic-release -c ./wheels/releaserc.toml version --print
 
       # Create and publish the release
-      - semantic-release -c releaserc.toml version
+      - semantic-release -c ./wheels/releaserc.toml version
