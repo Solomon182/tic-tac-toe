@@ -2,29 +2,47 @@
 when:
   - event: push
     branch: main
-  - event: manual
-    branch: main
 
 steps:
+  # 1. Validate Python backend
   - name: backend-check
     image: python:3.12-slim
     commands:
       - python -m compileall -q server
+      - echo "Backend syntax OK"
 
-  - name: build-client
+  # 2. Build and publish frontend
+  - name: publish-client
     image: woodpeckerci/plugin-docker-buildx:6.1.2
     settings:
-      repo: tic-tac-toe-client
+      registry: ghcr.io
+      repo: ghcr.io/solomon182/tic-tac-toe-client
+
       context: ./client
       dockerfile: ./client/Dockerfile
-      tags: ci-test
-      dry_run: true
 
-  - name: build-server
+      tags: "latest,sha-${CI_COMMIT_SHA:0:8}"
+
+      username: Solomon182
+      password:
+        from_secret: ghcr_token
+
+      dry_run: false
+
+  # 3. Build and publish backend
+  - name: publish-server
     image: woodpeckerci/plugin-docker-buildx:6.1.2
     settings:
-      repo: tic-tac-toe-server
+      registry: ghcr.io
+      repo: ghcr.io/solomon182/tic-tac-toe-server
+
       context: ./server
       dockerfile: ./server/Dockerfile
-      tags: ci-test
-      dry_run: true
+
+      tags: "latest,sha-${CI_COMMIT_SHA:0:8}"
+
+      username: Solomon182
+      password:
+        from_secret: ghcr_token
+
+      dry_run: false
