@@ -12,14 +12,14 @@ clone:
       tags: true
 
 steps:
-  # Step 1: Validate the Python backend
+  # Step 1: Validate Python backend
   - name: backend-check
     image: python:3.12-slim
     commands:
       - python -m compileall -q server
       - echo "Backend syntax check passed"
 
-  # Step 2: Validate the frontend files
+  # Step 2: Validate frontend files
   - name: frontend-check
     image: alpine:3.20
     commands:
@@ -27,31 +27,33 @@ steps:
       - test -f server/Dockerfile
       - echo "Application Dockerfiles found"
 
-  # Step 3: Calculate and create the release
+  # Step 3: SonarQube Quality Gate
+  - name: sonarqube
+    image: sonarsource/sonar-scanner-cli:latest
+    environment:
+      SONAR_HOST_URL: https://sonarqube:9000
+      SONAR_TOKEN:
+        from_secret: sonar_token
+    commands:
+      - sonar-scanner -Dsonar.qualitygate.wait=true
+
+  # Step 4: Calculate and publish release
   - name: semantic-release
     image: python:3.12-slim
-
     environment:
       GH_TOKEN:
         from_secret: github_release_token
-
     commands:
-      # Install required tools
       - apt-get update -qq
       - apt-get install -y -qq git
       - pip install --no-cache-dir python-semantic-release==10.7.0
 
-      # Configure the release commit author
       - git config user.name "woodpecker-ci"
       - git config user.email "woodpecker-ci@users.noreply.github.com"
 
-      # Restore the main branch in the CI checkout
       - git fetch origin main --tags
       - git checkout -B main origin/main
       - git branch --set-upstream-to=origin/main main
 
-      # Preview the next version
       - semantic-release -c ./wheels/releaserc.toml version --print
-
-      # Create and publish the release
       - semantic-release -c ./wheels/releaserc.toml version
