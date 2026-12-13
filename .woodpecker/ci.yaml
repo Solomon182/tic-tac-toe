@@ -31,7 +31,7 @@ steps:
   - name: sonarqube
     image: sonarsource/sonar-scanner-cli:latest
     environment:
-      SONAR_HOST_URL: https://sonarqube:9000
+      SONAR_HOST_URL: http://sonarqube:9000
       SONAR_TOKEN:
         from_secret: sonar_token
     commands:
