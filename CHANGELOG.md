@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.1.1 (2026-12-14)
+
+### Bug Fixes
+
+- Fix
+  ([`38bf5ad`](https://github.com/Solomon182/tic-tac-toe/commit/38bf5ada7072df4078ed900d8e022e084f14789c))
+
+
 ## v1.1.0 (2026-12-14)
 
 ### Features
