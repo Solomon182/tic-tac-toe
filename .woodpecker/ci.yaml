@@ -47,17 +47,35 @@ steps:
       - echo "Frontend tests and coverage completed"    
 
   # Step 3: SonarQube Quality Gate
-  - name: sonarqube
+  
+  # Backend static analysis and quality gate
+  - name: sonarqube-server
     image: sonarsource/sonar-scanner-cli:latest
     environment:
       SONAR_HOST_URL: http://sonarqube:9000
       SONAR_TOKEN:
-        from_secret: sonar_token
+        from_secret: tic-tac-toe-server
     commands:
-      - > 
-        sonar-scanner 
+      - >
+        sonar-scanner
+        -Dproject.settings=sonar-server.properties
         -Dsonar.qualitygate.wait=true
         -Dsonar.qualitygate.timeout=300
+
+  # Frontend static analysis and quality gate
+  - name: sonarqube-client
+    image: sonarsource/sonar-scanner-cli:latest
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN:
+        from_secret: tic-tac-toe-client
+    commands:
+      - >
+        sonar-scanner
+        -Dproject.settings=sonar-client.properties
+        -Dsonar.qualitygate.wait=true
+        -Dsonar.qualitygate.timeout=300
+
 
   # Step 4: Calculate and publish release
   - name: semantic-release
