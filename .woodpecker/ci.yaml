@@ -15,6 +15,7 @@ steps:
   # Step 1: Validate Python backend
   - name: backend-check
     image: python:3.12-slim
+    depends_on:[]
     commands:
       - python -m compileall -q server
       - echo "Backend syntax check passed"
@@ -22,6 +23,8 @@ steps:
   # Run backend tests and generate coverage
   - name: backend-tests
     image: python:3.12-slim
+    depends_on:
+      - backend-check
     commands:
       - pip install --no-cache-dir -r server/requirements.txt pytest pytest-cov
       - python -m pytest -q --cov=server --cov-report=term-missing --cov-report=xml:coverage.xml
@@ -32,6 +35,7 @@ steps:
   # Step 2: Validate frontend files
   - name: frontend-check
     image: alpine:3.20
+    depends_on:[]
     commands:
       - test -f client/Dockerfile
       - test -f server/Dockerfile
@@ -39,6 +43,7 @@ steps:
 
   - name: frontend-tests
     image: node:22
+    depends_on:[]
     commands:
       - cd client
       - npm ci
@@ -51,6 +56,8 @@ steps:
   # Backend static analysis and quality gate
   - name: sonarqube-server
     image: sonarsource/sonar-scanner-cli:latest
+    depends_on:
+      - backend-tests
     environment:
       SONAR_HOST_URL: http://sonarqube:9000
       SONAR_TOKEN:
@@ -69,6 +76,8 @@ steps:
       SONAR_HOST_URL: http://sonarqube:9000
       SONAR_TOKEN:
         from_secret: tic-tac-toe-client
+    depends_on:
+      - frontend-tests    
     commands:
       - >
         sonar-scanner
@@ -83,6 +92,9 @@ steps:
     environment:
       GH_TOKEN:
         from_secret: github_release_token
+    depends_on:
+      - sonarqube-server
+      - sonarqube-client    
     commands:
       - apt-get update -qq
       - apt-get install -y -qq git

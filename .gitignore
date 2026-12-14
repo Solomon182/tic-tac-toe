@@ -37,3 +37,6 @@ coverage.xml
 .pytest_cache/
 node_modules/
 client/coverage/
+.scannerwork/
+.scannerwork-server/
+.scannerwork-client/
