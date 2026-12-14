@@ -18,6 +18,16 @@ steps:
     commands:
       - python -m compileall -q server
       - echo "Backend syntax check passed"
+  
+  # Run backend tests and generate coverage
+  - name: backend-tests
+    image: python:3.12-slim
+    commands:
+      - pip install --no-cache-dir -r server/requirements.txt pytest pytest-cov
+      - python -m pytest -q --cov=server --cov-report=term-missing --cov-report=xml:coverage.xml
+      - test -s coverage.xml
+      - echo "Backend tests and coverage completed"
+    
 
   # Step 2: Validate frontend files
   - name: frontend-check
@@ -35,7 +45,10 @@ steps:
       SONAR_TOKEN:
         from_secret: sonar_token
     commands:
-      - sonar-scanner -Dsonar.qualitygate.wait=true
+      - > 
+        sonar-scanner 
+        -Dsonar.qualitygate.wait=true
+        -Dsonar.qualitygate.timeout=300
 
   # Step 4: Calculate and publish release
   - name: semantic-release
@@ -55,5 +68,5 @@ steps:
       - git checkout -B main origin/main
       - git branch --set-upstream-to=origin/main main
 
-      - semantic-release -c ./wheels/releaserc.toml version --print
-      - semantic-release -c ./wheels/releaserc.toml version
+      - semantic-release -c releaserc.toml version --print
+      - semantic-release -c releaserc.toml version
