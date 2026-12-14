@@ -31,3 +31,9 @@ __pycache__/
 .pytest_cache/
 *.pyc
 *.sqlite3
+
+.coverage
+coverage.xml
+.pytest_cache/
+node_modules/
+client/coverage/

@@ -37,6 +37,15 @@ steps:
       - test -f server/Dockerfile
       - echo "Application Dockerfiles found"
 
+  - name: frontend-tests
+    image: node:22
+    commands:
+      - cd client
+      - npm ci
+      - npm run test:coverage
+      - test -s coverage/lcov.info
+      - echo "Frontend tests and coverage completed"    
+
   # Step 3: SonarQube Quality Gate
   - name: sonarqube
     image: sonarsource/sonar-scanner-cli:latest
