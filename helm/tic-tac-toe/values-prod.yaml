@@ -2,13 +2,11 @@
 client:
   replicaCount: 1
   image:
-    tag: v1.0.0
+    tag: v1.1.2
   environment: production
-
 server:
   replicaCount: 1
   image:
-    tag: v1.0.0
-
+    tag: v1.1.2
 route:
   enabled: false
