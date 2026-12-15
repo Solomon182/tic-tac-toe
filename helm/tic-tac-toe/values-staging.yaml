@@ -1,0 +1,8 @@
+client:
+  image:
+    tag: v1.1.0
+  environment: staging
+
+server:
+  image:
+    tag: v1.1.0

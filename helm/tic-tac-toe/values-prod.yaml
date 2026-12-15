@@ -1,0 +1,8 @@
+client:
+  image:
+    tag: v1.0.0
+  environment: production
+
+server:
+  image:
+    tag: v1.0.0

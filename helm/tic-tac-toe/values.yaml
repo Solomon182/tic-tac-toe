@@ -3,8 +3,8 @@ client:
   replicaCount: 1
 
   image:
-    repository: tic-tac-toe-client
-    tag: "latest"
+    repository: ghcr.io/solomon182/tic-tac-toe-client
+    tag: v1.0.0
     pullPolicy: IfNotPresent
 
   service:
@@ -17,8 +17,8 @@ server:
   replicaCount: 1
 
   image:
-    repository: tic-tac-toe-server
-    tag: "latest"
+    repository: ghcr.io/solomon182/tic-tac-toe-server
+    tag: v1.0.0
     pullPolicy: IfNotPresent
 
   service:
