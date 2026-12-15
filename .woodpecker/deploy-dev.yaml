@@ -1,0 +1,56 @@
+
+when:
+  - event: tag
+    ref: refs/tags/v*
+
+depends_on:
+  - publish
+
+concurrency: 1
+
+steps:
+  - name: deploy-development
+    image: alpine:3.22
+
+    environment:
+      GH_TOKEN:
+        from_secret: github_release_token
+
+    commands:
+      - apk add --no-cache git yq
+
+      - |
+        set -eu
+
+        # 1. Configure Git
+        git config user.name "woodpecker-ci"
+        git config user.email "woodpecker-ci@users.noreply.github.com"
+
+        # 2. Switch to the latest main branch
+        git fetch origin main
+        git checkout -B main origin/main
+
+        # 3. Select the development values file
+        VALUES="helm/tic-tac-toe/values-dev.yaml"
+
+        echo "Deploying version $CI_COMMIT_TAG to development"
+
+        # 4. Update image tags
+        yq -i '.client.image.tag = strenv(CI_COMMIT_TAG)' "$VALUES"
+        yq -i '.server.image.tag = strenv(CI_COMMIT_TAG)' "$VALUES"
+
+        # 5. Check for changes
+        git diff -- "$VALUES"
+        git add "$VALUES"
+
+        if git diff --cached --quiet; then
+          echo "Development is already up to date"
+          exit 0
+        fi
+
+        # 6. Commit and push the desired state
+        git commit -m "chore(deploy): update dev to $CI_COMMIT_TAG [CI SKIP]"
+
+        git push "https://x-access-token:$GH_TOKEN@github.com/Solomon182/tic-tac-toe.git" HEAD:main
+
+        echo "Development GitOps configuration updated successfully"

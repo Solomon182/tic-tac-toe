@@ -1,0 +1,92 @@
+
+when:
+  - event: deployment
+    evaluate: >
+      CI_PIPELINE_DEPLOY_TARGET == "staging" ||
+      CI_PIPELINE_DEPLOY_TARGET == "production"
+
+concurrency:
+  limit: 1
+  group: tic-tac-toe-promotions
+
+steps:
+  - name: promote-tic-tac-toe
+    image: alpine:3.22
+
+    environment:
+      GH_TOKEN:
+        from_secret: github_release_token
+
+    commands:
+      - apk add --no-cache git yq
+
+      - |
+        set -eu
+
+        # 1. Configure Git
+        git config user.name "woodpecker-ci"
+        git config user.email "woodpecker-ci@users.noreply.github.com"
+
+        # 2. Switch to the latest main branch
+        git fetch origin main
+        git checkout -B main origin/main
+
+        CHART_DIR="helm/tic-tac-toe"
+
+        # 3. Select source and target environments
+        case "$CI_PIPELINE_DEPLOY_TARGET" in
+          staging)
+            SOURCE="$CHART_DIR/values-dev.yaml"
+            TARGET="$CHART_DIR/values-staging.yaml"
+            ;;
+
+          production)
+            SOURCE="$CHART_DIR/values-staging.yaml"
+            TARGET="$CHART_DIR/values-prod.yaml"
+            ;;
+
+          *)
+            echo "Invalid deployment target!"
+            exit 1
+            ;;
+        esac
+
+        # 4. Read image versions from source environment
+        CLIENT_TAG=$(yq -r '.client.image.tag' "$SOURCE")
+        SERVER_TAG=$(yq -r '.server.image.tag' "$SOURCE")
+
+        export CLIENT_TAG SERVER_TAG
+
+        # 5. Validate image tags
+        for TAG in "$CLIENT_TAG" "$SERVER_TAG"; do
+          case "$TAG" in
+            ""|null|latest)
+              echo "Invalid image tag: $TAG"
+              exit 1
+              ;;
+          esac
+        done
+
+        echo "Promoting to: $CI_PIPELINE_DEPLOY_TARGET"
+        echo "Client version: $CLIENT_TAG"
+        echo "Server version: $SERVER_TAG"
+
+        # 6. Update target environment
+        yq -i '.client.image.tag = strenv(CLIENT_TAG)' "$TARGET"
+        yq -i '.server.image.tag = strenv(SERVER_TAG)' "$TARGET"
+
+        # 7. Check for changes
+        git diff -- "$TARGET"
+        git add "$TARGET"
+
+        if git diff --cached --quiet; then
+          echo "Environment is already up to date"
+          exit 0
+        fi
+
+        # 8. Commit and push the desired state
+        git commit -m "chore(deploy): promote to $CI_PIPELINE_DEPLOY_TARGET [CI SKIP]"
+
+        git push "https://x-access-token:$GH_TOKEN@github.com/Solomon182/tic-tac-toe.git" HEAD:main
+
+        echo "GitOps promotion committed successfully"

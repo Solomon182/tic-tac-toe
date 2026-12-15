@@ -1,8 +1,14 @@
+
 client:
+  replicaCount: 1
   image:
     tag: v1.0.0
   environment: production
 
 server:
+  replicaCount: 1
   image:
     tag: v1.0.0
+
+route:
+  enabled: false
