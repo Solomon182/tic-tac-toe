@@ -2,7 +2,17 @@ client:
   image:
     tag: v1.1.2
   environment: development
+<<<<<<< HEAD
 
 server:
   image:
     tag: v1.1.2
+=======
+  replicaCount: 1
+server:
+  image:
+    tag: v1.1.2
+  replicaCount: 1
+route:
+  enabled: false
+>>>>>>> c338095abbdc994b5ae8b9d955a638ca262fcc17

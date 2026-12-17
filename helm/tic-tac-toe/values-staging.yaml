@@ -1,8 +1,13 @@
 client:
   image:
-    tag: v1.0.0
+    tag: v1.1.2
   environment: staging
-
 server:
   image:
+<<<<<<< HEAD
     tag: v1.0.0
+=======
+    tag: v1.1.2
+route:
+  enabled: false
+>>>>>>> c338095abbdc994b5ae8b9d955a638ca262fcc17
