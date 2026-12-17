@@ -1,29 +1,8 @@
-
 client:
-  replicaCount: 1
-
-  image:
-    repository: ghcr.io/solomon182/tic-tac-toe-client
-    tag: v1.0.0
-    pullPolicy: IfNotPresent
-
-  service:
-    port: 80
-    targetPort: 8080
-  environment: development
-      
+  enabled: true
 
 server:
-  replicaCount: 1
-
-  image:
-    repository: ghcr.io/solomon182/tic-tac-toe-server
-    tag: v1.0.0
-    pullPolicy: IfNotPresent
-
-  service:
-    port: 5000
-    targetPort: 5000
+  enabled: true
 
 route:
   enabled: false

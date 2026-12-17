@@ -4,39 +4,47 @@ kind: Deployment
 metadata:
   name: {{ .Release.Name }}-client
 spec:
-  replicas: {{ .Values.client.replicaCount }}
+  replicas: {{ .Values.replicaCount }}
+
   selector:
     matchLabels:
       app: {{ .Release.Name }}-client
+
   template:
     metadata:
       labels:
         app: {{ .Release.Name }}-client
+
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/env: {{ include (print $.Template.BasePath "/env-configmap.yaml") . | sha256sum }}
+
     spec:
       containers:
         - name: client
-          image: "{{ .Values.client.image.repository }}:{{ .Values.client.image.tag }}"
-          imagePullPolicy: {{ .Values.client.image.pullPolicy }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
 
           ports:
             - name: http
-              containerPort: {{ .Values.client.service.targetPort }}
+              containerPort: {{ .Values.service.targetPort }}
 
           volumeMounts:
             - name: nginx-config
               mountPath: /etc/nginx/conf.d/default.conf
               subPath: default.conf
               readOnly: true
+
             - name: client-env
               mountPath: /usr/share/nginx/html/banner-config.js
               subPath: banner-config.js
-              readOnly: true          
-
+              readOnly: true
 
       volumes:
         - name: nginx-config
           configMap:
             name: {{ .Release.Name }}-nginx-config
+
         - name: client-env
           configMap:
             name: {{ .Release.Name }}-client-env

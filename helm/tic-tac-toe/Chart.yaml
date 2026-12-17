@@ -1,6 +1,14 @@
 apiVersion: v2
 name: tic-tac-toe
-description: A tic-tac-toe game with a Flask backend and a React frontend
+description: Tic-Tac-Toe umbrella chart
 type: application
 version: 0.1.0
-appVersion: "1.0.0"
+
+dependencies:
+  - name: client
+    version: 0.1.0
+    condition: client.enabled
+
+  - name: server
+    version: 0.1.0
+    condition: server.enabled

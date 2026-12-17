@@ -1,22 +1,28 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Release.Name }}-server
+
 spec:
-  replicas: {{ .Values.server.replicaCount }}
+  replicas: {{ .Values.replicaCount }}
+
   selector:
     matchLabels:
       app: {{ .Release.Name }}-server
+
   template:
     metadata:
       labels:
         app: {{ .Release.Name }}-server
+
     spec:
       containers:
         - name: server
-          image: "{{ .Values.server.image.repository }}:{{ .Values.server.image.tag }}"
-          imagePullPolicy: {{ .Values.server.image.pullPolicy }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+
           ports:
             - name: http
-              containerPort: {{ .Values.server.service.targetPort }}
+              containerPort: {{ .Values.service.targetPort }}
               protocol: TCP
